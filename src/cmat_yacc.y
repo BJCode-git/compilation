@@ -51,6 +51,7 @@
         _Bool is_null;
         _Bool is_variable;
         _Bool is_function;
+        matrix_t matrix;
     } node_t;
 
     struct cond_node {
@@ -73,10 +74,11 @@
 %}
 
 %token <node_t> PRINT PRINTF 
-%token <node_t> ID STR INT FLOAT FLOAT_NUM NUMBER CONST
+%token <node_t> ID STR INT FLOAT FLOAT_NUM NUMBER CONST MATRIX
 %token <node_t>  IF ELSE LE GE EQ NE GT LT
-%token <node_t> ADD MULTIPLY DIVIDE SUBTRACT UNARY
+%token <node_t> ADD MULTIPLY DIVIDE SUBTRACT UNARY TRANSPOSE
 %token <node_t> FOR WHILE RETURN
+%token <node_t>  mat_expr 
 
 %type <node_t> iterator iterator_init iterator_for
 %type <node_t> printf_statement print_statement
@@ -84,7 +86,7 @@
 %type <node_t> function function_call function_call_args function_call_arg function_args function_arg function_body
 %type <node_t> datatype expression init inits value
 %type <node_t> statement body_element for_statement scope_for while_statement if_statement else
-
+%type <node_t> matrix_statement matrix_declaration matrix_initializer matrix_element matrix_element_assignment row_list row initializer_expression_list
 %type <cond_node_t> condition 
 %{
 // there is a problem when we want to do operation like 1 + 2 + 2 * 3
@@ -152,6 +154,7 @@ function_arg: datatype ID {
 
 datatype: INT { data_type = TYPE_INT; }
     | FLOAT { data_type = TYPE_FLOAT; }
+    | MATRIX { data_type = TYPE_MATRIX; }
     ;
 
 
@@ -165,10 +168,49 @@ body_element: for_statement
     | while_statement
     | if_statement
     | statement ';'
+    | matrix_statement ';'
     | printf_statement
     | print_statement
     /* | return */
     ;
+
+
+matrix_statement : matrix_declaration {
+
+                 }
+                 | matrix_declaration '=' matrix_initializer {
+
+                 }
+                 | matrix_element_assignment
+                 ;
+
+matrix_element_assignment : ID matrix_element '=' matrix_element
+                          | ID matrix_element '=' NUMBER
+                          | ID matrix_element '=' FLOAT_NUM
+                          ;
+
+matrix_element: '[' NUMBER ']' '[' NUMBER ']'
+              | '[' ']' '[' ']'
+              ;
+
+matrix_declaration: MATRIX ID '[' NUMBER ']' '[' NUMBER ']'
+                  | MATRIX ID '[' ']' '[' ']'
+                  | MATRIX ID
+                 ;
+
+matrix_initializer: '{' row_list '}';
+
+row_list: row
+        | row_list ',' row ;
+
+row: '{' initializer_expression_list '}';
+
+initializer_expression_list: FLOAT_NUM
+                           | initializer_expression_list ',' FLOAT_NUM
+                           | %empty;
+
+
+ 
 
 scope: '{' { 
         if(!is_for)
@@ -344,6 +386,8 @@ statement: datatype ID {
                 quadr_init_arg(&arg1, "0", QUADR_ARG_INT, TYPE_INT);
             else if(data_type == TYPE_FLOAT)
                 quadr_init_arg(&arg1, "0.0", QUADR_ARG_FLOAT, TYPE_FLOAT);
+            else if(data_type == TYPE_MATRIX)
+                quadr_init_arg(&arg1, "0", QUADR_ARG_MATRIX, TYPE_MATRIX);
 
             quadr_arg_t res = {0};
             quadr_init_arg(&res, $2.name, QUADR_ARG_STR, data_type);

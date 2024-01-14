@@ -31,7 +31,7 @@ unary "++"|"--"
 "print"                    { strncpy(yylval.node_t.name, yytext, 1024); return PRINT; }
 "int"                       { strncpy(yylval.node_t.name, yytext, 1024); return INT; }
 "float"                     { strncpy(yylval.node_t.name, yytext, 1024); return FLOAT; }
-
+"matrix"                    { strncpy(yylval.node_t.name, yytext, 1024); return MATRIX; }
 "const"                     { strncpy(yylval.node_t.name, yytext, 1024); return CONST; }
 
 "return"                    { strncpy(yylval.node_t.name, yytext, 1024); return RETURN; }
