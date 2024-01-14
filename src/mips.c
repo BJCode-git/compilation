@@ -3,6 +3,10 @@
 #include "../include/utils.h"
 #include <ctype.h>
 
+#define mips_matrix_filename "src/matrix/matrix.s"
+
+void mips_include_matrix(FILE *file) { fprintf(file, ".include \"%s\"\n", mips_matrix_filename); }
+
 void mips_data_section(hashmap_t *t_sym_tab, FILE *file)
 {
     fprintf(file, ".data\n");
@@ -45,6 +49,16 @@ void mips_data_section(hashmap_t *t_sym_tab, FILE *file)
                             break;
                         case TYPE_FLOAT:
                             fprintf(file, "\t%s_%s_%d_%d: .float 0.0\n", symbol->id, function_scope, i, j);
+                            break;
+                        case TYPE_MATRIX:
+                            fprintf(file,
+                                    "\t%s_%s_%d_%d_n: .word %d\n"
+                                    "\t%s_%s_%d_%d_m: .word %d\n"
+                                    "\t%s_%s_%d_%d: .float 0.0:%d\n",
+
+                                    symbol->id, function_scope, i, j, symbol->n, symbol->id, function_scope,
+                                    i, j, symbol->m, symbol->id, function_scope, i, j,
+                                    symbol->n * symbol->m * 4);
                             break;
                         default:
                             break;
